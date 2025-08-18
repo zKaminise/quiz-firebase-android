@@ -19,9 +19,7 @@ class RankingViewModel : ViewModel() {
     private val _top10 = MutableStateFlow<List<RankingEntry>>(emptyList())
     val top10: StateFlow<List<RankingEntry>> = _top10.asStateFlow()
 
-    /** Chame isso na tela de Ranking (onStart) para ficar “ao vivo”. */
     fun listenTop10Global() {
-        // Pega os 10 MAIORES: orderByChild("score") + limitToLast(10) e depois inverte (vem crescente)
         db.child("rankings")
             .orderByChild("score")
             .limitToLast(10)
@@ -31,7 +29,6 @@ class RankingViewModel : ViewModel() {
                     for (child in snapshot.children) {
                         child.getValue(RankingEntry::class.java)?.let { entries.add(it) }
                     }
-                    // O Firebase retorna crescente; precisamos decrescer
                     _top10.value = entries.sortedByDescending { it.score }
                 }
                 override fun onCancelled(error: DatabaseError) {
@@ -40,7 +37,6 @@ class RankingViewModel : ViewModel() {
             })
     }
 
-    /** Salva/atualiza o score do usuário logado. */
     fun submitScoreGlobal(score: Int) {
         val user = auth.currentUser ?: return
         val name = user.displayName?.takeIf { it.isNotBlank() } ?: user.email?.substringBefore("@") ?: "Usuário"

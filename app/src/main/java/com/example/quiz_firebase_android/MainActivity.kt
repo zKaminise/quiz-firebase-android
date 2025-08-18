@@ -29,15 +29,14 @@ import androidx.navigation.compose.rememberNavController
 import com.example.quiz_firebase_android.screens.history.HistoryScreen
 import com.example.quiz_firebase_android.screens.home.HomeScreen
 import com.example.quiz_firebase_android.screens.ranking.RankingScreen
-import com.example.quiz_firebase_android.screens.result.ResultScreen   // <- use a tela externa
-import com.example.quiz_firebase_android.screens.quiz.QuizScreen       // <- use a tela externa
+import com.example.quiz_firebase_android.screens.result.ResultScreen
+import com.example.quiz_firebase_android.screens.quiz.QuizScreen
 import com.example.quiz_firebase_android.ui.theme.QuizfirebaseandroidTheme
 import com.example.quiz_firebase_android.viewmodel.AuthViewModel
 import com.example.quiz_firebase_android.viewmodel.HistoryViewModel
 import com.example.quiz_firebase_android.viewmodel.QuizViewModel
 import com.example.quiz_firebase_android.viewmodel.RankingViewModel
 
-// =================== TELAS LOCAIS (apenas Login/Register) ===================
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,7 +94,6 @@ fun RegisterScreen(
     }
 }
 
-// =================== ROTAS ===================
 
 sealed class Routes(val route: String) {
     object Login : Routes("login")
@@ -116,7 +114,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val navController = rememberNavController()
             val user by authViewModel.user.collectAsState()
-            val quizViewModel: QuizViewModel = viewModel()          // uma única instância
+            val quizViewModel: QuizViewModel = viewModel()
             val rankingViewModel: RankingViewModel = viewModel()
             val historyViewModel: HistoryViewModel = viewModel()
 
@@ -161,9 +159,7 @@ class MainActivity : ComponentActivity() {
                     composable(Routes.Quiz.route) {
                         QuizScreen(
                             onQuizFinished = { score ->
-                                // 1) Ranking
                                 rankingViewModel.submitScoreGlobal(score)
-                                // 2) Histórico
                                 val quiz = quizViewModel.currentQuiz.value
                                 val total = quizViewModel.totalQuestions()
                                 val percent = quizViewModel.accuracyPercent()
@@ -176,12 +172,11 @@ class MainActivity : ComponentActivity() {
                                     percent = percent,
                                     durationMs = duration
                                 )
-                                // 3) Navegar pra Results
                                 navController.navigate(Routes.Results.route) {
                                     popUpTo(Routes.Home.route)
                                 }
                             },
-                            quizViewModel = quizViewModel   // garante MESMA instância
+                            quizViewModel = quizViewModel
                         )
                     }
 
@@ -198,9 +193,16 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             onOpenRanking = { navController.navigate(Routes.Ranking.route) },
-                            onOpenHistory = { navController.navigate(Routes.History.route) }
+                            onOpenHistory = { navController.navigate(Routes.History.route) },
+                            onRestartQuiz = {
+                                navController.navigate(Routes.Quiz.route) {
+                                    popUpTo(Routes.Home.route)
+                                    launchSingleTop = true
+                                }
+                            }
                         )
                     }
+
 
                     composable(Routes.Ranking.route) {
                         RankingScreen(onBack = { navController.popBackStack() })
@@ -214,8 +216,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-// =================== PREVIEWS ===================
 
 @Preview(showBackground = true)
 @Composable
@@ -237,7 +237,6 @@ fun RegisterScreenPreview() {
 @Composable
 fun HomeScreenPreview() {
     QuizfirebaseandroidTheme {
-        // só pra não quebrar o preview; passe lambdas vazios
         HomeScreen(
             onSignOutClick = {},
             onOpenRanking = {},

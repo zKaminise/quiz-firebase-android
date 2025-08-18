@@ -31,7 +31,6 @@ private val DarkColors = darkColorScheme(
     onPrimary = OnPrimary,
     secondary = Secondary,
     tertiary = Tertiary,
-    // valores adequados para dark (simplificado)
     background = Color(0xFF121212),
     surface = Color(0xFF1E1E1E),
     outline = Color(0xFF49454F),

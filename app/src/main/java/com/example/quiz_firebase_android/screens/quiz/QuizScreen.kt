@@ -68,7 +68,6 @@ fun QuizScreen(
             else -> {
                 val q: Question = currentQuiz!!.questions[currentQuestionIndex]
 
-                // progresso: (índice atual + 1) / total
                 val progress: Float = if (total > 0) (currentQuestionIndex + 1f) / total else 0f
 
                 Column(
@@ -76,7 +75,6 @@ fun QuizScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    // Título / cabeçalho
                     Text(
                         text = currentQuiz?.title ?: "Quiz",
                         style = MaterialTheme.typography.titleLarge,
@@ -84,16 +82,14 @@ fun QuizScreen(
                     )
                     Spacer(Modifier.height(8.dp))
 
-                    // Linha com “Pergunta X de N” e Pontuação
                     Text(
                         text = "Pergunta ${currentQuestionIndex + 1} de $total  •  Pontuação: $score",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(10.dp))
 
-                    // Barra de progresso determinate (0f..1f)
                     LinearProgressIndicator(
-                        progress = progress,         // <<-- passa o Float diretamente
+                        progress = progress,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)
@@ -101,7 +97,6 @@ fun QuizScreen(
 
                     Spacer(Modifier.height(16.dp))
 
-                    // Card do enunciado + opções
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
@@ -113,7 +108,6 @@ fun QuizScreen(
                                 .padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            // ENUNCIADO (se você usa Question com displayText, pode trocar para q.displayText)
                             Text(
                                 text = q.questionText ?: "",
                                 fontSize = 22.sp,

@@ -81,6 +81,8 @@ dependencies {
     // Importa APENAS UMA VEZ a plataforma Firebase BOM
     implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
 
+    implementation("androidx.compose.material:material-icons-extended:<1.6.8>")
+
     // Dependências do Firebase
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-auth-ktx")

@@ -28,7 +28,7 @@ import androidx.compose.material3.TextButton
 @Composable
 fun RegisterScreen(
     onRegisterClick: (String, String) -> Unit,
-    onNavigateToLogin: () -> Unit // Novo callback para o botão "Voltar"
+    onNavigateToLogin: () -> Unit
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -42,40 +42,36 @@ fun RegisterScreen(
     ) {
         Text(
             "Criar uma Nova Conta",
-            fontWeight = FontWeight.Bold, // Negrito para o título
+            fontWeight = FontWeight.Bold,
             fontSize = 24.sp
         )
 
-        Spacer(modifier = Modifier.height(32.dp)) // Espaço entre o título e o primeiro campo
+        Spacer(modifier = Modifier.height(32.dp))
 
-        // Campo para o Email
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
             label = { Text("Email") }
         )
 
-        Spacer(modifier = Modifier.height(16.dp)) // Espaço entre os campos
+        Spacer(modifier = Modifier.height(16.dp))
 
-        // Campo para a Senha
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
             label = { Text("Senha") }
         )
 
-        Spacer(modifier = Modifier.height(24.dp)) // Espaço entre o campo e o botão de registro
+        Spacer(modifier = Modifier.height(24.dp))
 
-        // Botão de Registro
         Button(
             onClick = { onRegisterClick(email, password) }
         ) {
             Text("Registrar")
         }
 
-        Spacer(modifier = Modifier.height(16.dp)) // Espaço entre os botões
+        Spacer(modifier = Modifier.height(16.dp))
 
-        // Novo botão para voltar para o login
         TextButton(onClick = onNavigateToLogin) {
             Text("Já tem uma conta? Faça login")
         }
@@ -87,7 +83,7 @@ fun RegisterScreen(
 fun RegisterScreenPreview() {
     QuizfirebaseandroidTheme {
         RegisterScreen(
-            onRegisterClick = { _, _ -> },   // aceita (email, senha)
+            onRegisterClick = { _, _ -> },
             onNavigateToLogin = {}
         )
     }

@@ -26,7 +26,7 @@ import com.example.quiz_firebase_android.ui.theme.QuizfirebaseandroidTheme
 @Composable
 fun LoginScreen(
     onLoginClick: (String, String) -> Unit,
-    onNavigateToRegister: () -> Unit // Callback para navegar para a tela de registro
+    onNavigateToRegister: () -> Unit
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -58,7 +58,6 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Botão para login
         Button(
             onClick = {
                 onLoginClick(email, password)
@@ -69,20 +68,18 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Botão/link para a tela de registro
         TextButton(onClick = onNavigateToRegister) {
             Text(text = "Não tem uma conta? Cadastre-se")
         }
     }
 }
 
-// Preview da tela de login
 @Preview(showBackground = true)
 @Composable
 fun LoginScreenPreview() {
     QuizfirebaseandroidTheme {
         LoginScreen(
-            onLoginClick = { _, _ -> },     // aceita (email, senha)
+            onLoginClick = { _, _ -> },
             onNavigateToRegister = {}
         )
     }

@@ -24,7 +24,6 @@ class HistoryViewModel : ViewModel() {
     private val _stats = MutableStateFlow(HistoryStats())
     val stats: StateFlow<HistoryStats> = _stats.asStateFlow()
 
-    /** Registra uma tentativa no caminho /history/{uid}/{attemptId} */
     fun logAttempt(
         quizId: String?,
         quizTitle: String?,
@@ -51,7 +50,6 @@ class HistoryViewModel : ViewModel() {
         db.child("history").child(uid).child(attemptId).setValue(attempt)
     }
 
-    /** Começa a escutar o histórico do usuário atual em tempo real */
     fun listenMyHistory() {
         val user = auth.currentUser ?: return
         val uid = user.uid

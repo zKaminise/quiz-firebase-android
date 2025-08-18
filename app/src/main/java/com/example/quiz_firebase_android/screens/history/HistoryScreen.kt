@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.quiz_firebase_android.model.QuizAttempt
 import com.example.quiz_firebase_android.viewmodel.HistoryViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -68,7 +67,6 @@ fun HistoryScreen(
                 .padding(padding)
                 .padding(16.dp)
         ) {
-            // Card de estatísticas agregadas
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
