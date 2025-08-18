@@ -1,13 +1,15 @@
 package com.example.quiz_firebase_android.model
 
-import com.google.firebase.database.PropertyName
-
+// Incluímos também o campo "text" para compatibilidade com dados antigos.
+// Se vier "questionText" usamos ele; senão, caímos no "text".
 data class Question(
-    @get:PropertyName("text") @set:PropertyName("text")
-    var questionText: String? = null,
+    val questionText: String? = null,
+    val options: List<String> = emptyList(),
+    val correctAnswer: String? = null,
 
-    var options: List<String> = emptyList(),
-
-    @get:PropertyName("correctAnswer") @set:PropertyName("correctAnswer")
-    var correctAnswer: String? = null
-)
+    // compatibilidade com JSON antigo
+    val text: String? = null
+) {
+    val displayText: String
+        get() = questionText ?: text ?: ""
+}
