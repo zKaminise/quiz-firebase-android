@@ -14,8 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,147 +31,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.quiz_firebase_android.ui.theme.QuizfirebaseandroidTheme
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.ValueEventListener
-import com.google.firebase.database.ktx.database
-import com.google.firebase.ktx.Firebase
+import com.example.quiz_firebase_android.viewmodel.AuthViewModel
+import com.example.quiz_firebase_android.viewmodel.QuizViewModel
 
-// =================== MODELOS DE DADOS ===================
-
-// data class que representa uma única pergunta.
-data class Question(
-    val questionText: String? = null,
-    val options: List<String> = emptyList(),
-    val correctAnswer: String? = null
-)
-
-// data class que representa um quiz completo.
-data class Quiz(
-    var id: String? = null,
-    val title: String? = null,
-    val questions: List<Question> = emptyList()
-)
-
-// =================== VIEWMODELS ===================
-
-// ViewModel para gerenciar a autenticação de usuários com o Firebase Auth.
-class AuthViewModel : ViewModel() {
-    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
-    private val _user = MutableStateFlow<FirebaseUser?>(null)
-    val user: StateFlow<FirebaseUser?> = _user
-
-    init {
-        auth.addAuthStateListener { firebaseAuth ->
-            _user.value = firebaseAuth.currentUser
-        }
-    }
-
-    fun registerWithEmailAndPassword(email: String, password: String) {
-        auth.createUserWithEmailAndPassword(email, password)
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    // addAuthStateListener vai detectar a mudança.
-                } else {
-                    // TODO: Lidar com o erro de registro.
-                }
-            }
-    }
-
-    fun signInWithEmailAndPassword(email: String, password: String) {
-        auth.signInWithEmailAndPassword(email, password)
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    // addAuthStateListener vai detectar a mudança.
-                } else {
-                    // TODO: Lidar com o erro de login.
-                }
-            }
-    }
-
-    fun signOut() {
-        auth.signOut()
-    }
-}
-
-// ViewModel para gerenciar a lógica do quiz.
-class QuizViewModel : ViewModel() {
-    private val database = Firebase.database.reference
-
-    private val _availableQuizzes = MutableStateFlow<List<Quiz>>(emptyList())
-    val availableQuizzes: StateFlow<List<Quiz>> = _availableQuizzes.asStateFlow()
-
-    private val _currentQuiz = MutableStateFlow<Quiz?>(null)
-    val currentQuiz: StateFlow<Quiz?> = _currentQuiz.asStateFlow()
-
-    private val _currentQuestionIndex = MutableStateFlow(0)
-    val currentQuestionIndex: StateFlow<Int> = _currentQuestionIndex.asStateFlow()
-
-    private val _score = MutableStateFlow(0)
-    val score: StateFlow<Int> = _score.asStateFlow()
-
-    init {
-        fetchQuizzes()
-    }
-
-    private fun fetchQuizzes() {
-        database.child("quizzes").addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                val quizzes = mutableListOf<Quiz>()
-                for (quizSnapshot in snapshot.children) {
-                    val quiz = quizSnapshot.getValue(Quiz::class.java)
-                    quiz?.let {
-                        it.id = quizSnapshot.key
-                        quizzes.add(it)
-                    }
-                }
-                _availableQuizzes.value = quizzes
-            }
-
-            override fun onCancelled(error: DatabaseError) {
-                // TODO: Adicionar tratamento de erro.
-            }
-        })
-    }
-
-    fun selectQuiz(quiz: Quiz) {
-        _currentQuiz.value = quiz
-        resetQuiz()
-    }
-
-    fun checkAnswer(selectedAnswer: String) {
-        val currentQuestion: Question? = _currentQuiz.value?.questions?.getOrNull(_currentQuestionIndex.value)
-        if (currentQuestion != null && currentQuestion.correctAnswer == selectedAnswer) {
-            _score.value++
-        }
-    }
-
-    fun nextQuestion() {
-        _currentQuestionIndex.value++
-    }
-
-    fun resetQuiz() {
-        _currentQuestionIndex.value = 0
-        _score.value = 0
-    }
-}
-
-// =================== TELAS (UI) ===================
-
-// Telas de Autenticação
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     onLoginClick: (String, String) -> Unit,
@@ -199,6 +67,7 @@ fun LoginScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
     onRegisterClick: (String, String) -> Unit,
@@ -371,7 +240,7 @@ class MainActivity : ComponentActivity() {
                                     quizViewModel.selectQuiz(firstQuiz)
                                     navController.navigate(Routes.Quiz.route)
                                 } else {
-                                    // TODO: Lidar com o caso de não haver quizzes disponíveis
+                                    // Ex: mostrar um toast/snackbar “Nenhum quiz disponível” ou “Carregando quizzes...”
                                 }
                             }
                         )
@@ -383,9 +252,11 @@ class MainActivity : ComponentActivity() {
                                 navController.navigate("${Routes.Results.route}/$score") {
                                     popUpTo(Routes.Home.route)
                                 }
-                            }
+                            },
+                            quizViewModel = quizViewModel // <<<<<< usa a MESMA instância criada acima
                         )
                     }
+
 
                     composable("${Routes.Results.route}/{score}") { backStackEntry ->
                         val score = backStackEntry.arguments?.getString("score")?.toIntOrNull() ?: 0
@@ -409,13 +280,13 @@ class MainActivity : ComponentActivity() {
 @Preview(showBackground = true)
 @Composable
 fun LoginScreenPreview() {
-    QuizfirebaseandroidTheme { LoginScreen({}, {}) }
+    QuizfirebaseandroidTheme { LoginScreen(onLoginClick = { _, _ -> }, onNavigateToRegister = {}) }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun RegisterScreenPreview() {
-    QuizfirebaseandroidTheme { RegisterScreen({}, {}) }
+    QuizfirebaseandroidTheme { RegisterScreen(onRegisterClick = { _, _ -> }, onNavigateToLogin = {}) }
 }
 
 @Preview(showBackground = true)

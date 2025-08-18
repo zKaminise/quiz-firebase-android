@@ -19,7 +19,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.quiz_firebase_android"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
@@ -52,7 +52,7 @@ android {
         compose = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.1" // Use a versão correta do seu Kotlin
+        kotlinCompilerExtensionVersion = "1.5.13" // Use a versão correta do seu Kotlin
     }
 
     packaging {
