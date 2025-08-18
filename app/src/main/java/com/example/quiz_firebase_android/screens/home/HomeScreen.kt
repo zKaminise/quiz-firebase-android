@@ -1,6 +1,5 @@
 package com.example.quiz_firebase_android.screens.home
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +19,8 @@ import com.example.quiz_firebase_android.ui.theme.QuizfirebaseandroidTheme
 fun HomeScreen(
     onSignOutClick: () -> Unit,
     onStartQuizClick: () -> Unit,
-    onOpenRanking: () -> Unit // <<< novo
+    onOpenRanking: () -> Unit,
+    onOpenHistory: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -32,21 +32,24 @@ fun HomeScreen(
         Text("Bem-vindo! Você está logado.")
         Spacer(Modifier.height(24.dp))
         Button(onClick = onStartQuizClick) { Text("Iniciar Quiz") }
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = onOpenRanking) { Text("Ver Ranking (Top 10)") } // <<< novo
         Spacer(Modifier.height(12.dp))
+        Button(onClick = onOpenRanking) { Text("Ver Ranking (Top 10)") }
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = onOpenHistory) { Text("Meu Histórico") }
+        Spacer(Modifier.height(16.dp))
         Button(onClick = onSignOutClick) { Text("Sair") }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun HomeScreenPreview() {
+private fun HomeScreenPreview() {
     QuizfirebaseandroidTheme {
         HomeScreen(
             onStartQuizClick = {},
             onSignOutClick = {},
-            onOpenRanking = {} // <<< novo
+            onOpenRanking = {},
+            onOpenHistory = {}
         )
     }
 }

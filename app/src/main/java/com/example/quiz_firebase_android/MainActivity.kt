@@ -35,12 +35,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.quiz_firebase_android.screens.history.HistoryScreen
 import com.example.quiz_firebase_android.screens.ranking.RankingScreen
 import com.example.quiz_firebase_android.ui.theme.QuizfirebaseandroidTheme
 import com.example.quiz_firebase_android.viewmodel.AuthViewModel
 import com.example.quiz_firebase_android.viewmodel.QuizViewModel
 import com.example.quiz_firebase_android.viewmodel.RankingViewModel
 import com.example.quiz_firebase_android.screens.home.HomeScreen
+import com.example.quiz_firebase_android.viewmodel.HistoryViewModel
+import com.example.quiz_firebase_android.screens.result.ResultScreen
+
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -194,6 +198,9 @@ sealed class Routes(val route: String) {
     object Results : Routes("results")
 
     object Ranking : Routes("ranking")
+
+    object History : Routes("history")
+
 }
 
 class MainActivity : ComponentActivity() {
@@ -210,6 +217,7 @@ class MainActivity : ComponentActivity() {
             val startDestination = if (user == null) Routes.Login.route else Routes.Home.route
 
             val rankingViewModel: RankingViewModel = viewModel()
+            val historyViewModel: HistoryViewModel = viewModel()
 
             QuizfirebaseandroidTheme {
                 NavHost(
@@ -239,35 +247,68 @@ class MainActivity : ComponentActivity() {
                                     quizViewModel.selectQuiz(firstQuiz)
                                     navController.navigate(Routes.Quiz.route)
                                 } else {
-                                    // TODO: snackbar "Nenhum quiz disponível"
+                                    // TODO: mostrar snackbar "Nenhum quiz disponível"
                                 }
                             },
-                            onOpenRanking = { navController.navigate(Routes.Ranking.route) } // agora compila
+                            onOpenRanking = { navController.navigate(Routes.Ranking.route) },
+                            onOpenHistory = { navController.navigate(Routes.History.route) }
                         )
                     }
+
+
 
                     composable(Routes.Quiz.route) {
                         QuizScreen(
                             onQuizFinished = { score ->
-                                // se estiver salvando o score no RankingViewModel, chame aqui
+                                // 1) Ranking
                                 rankingViewModel.submitScoreGlobal(score)
-                                navController.navigate("${Routes.Results.route}/$score") {
+
+                                // 2) Histórico
+                                val quiz = quizViewModel.currentQuiz.value
+                                val total = quizViewModel.totalQuestions()
+                                val percent = quizViewModel.accuracyPercent()
+                                val duration = quizViewModel.durationMs()
+
+                                historyViewModel.logAttempt(
+                                    quizId = quiz?.id,
+                                    quizTitle = quiz?.title,
+                                    score = score,
+                                    total = total,
+                                    percent = percent,
+                                    durationMs = duration
+                                )
+
+                                // 3) Navegar
+                                navController.navigate(Routes.Results.route) {
                                     popUpTo(Routes.Home.route)
                                 }
                             },
-                            quizViewModel = quizViewModel // mesma instância!
+                            quizViewModel = quizViewModel
                         )
                     }
 
-                    composable("${Routes.Results.route}/{score}") { backStackEntry ->
-                        val score = backStackEntry.arguments?.getString("score")?.toIntOrNull() ?: 0
+                    composable(Routes.History.route) {
+                        HistoryScreen(onBack = { navController.popBackStack() })
+                    }
+
+
+
+                    composable(Routes.Results.route) {
                         ResultScreen(
-                            score = score,
+                            quizViewModel = quizViewModel,
                             onNavigateToHome = {
-                                navController.navigate(Routes.Home.route) {
-                                    popUpTo(Routes.Home.route) { inclusive = true }
+                                // 1) tenta voltar para a Home se ela estiver na pilha
+                                val popped = navController.popBackStack(Routes.Home.route, inclusive = false)
+                                if (!popped) {
+                                    // 2) se não estiver, navega limpando tudo
+                                    navController.navigate(Routes.Home.route) {
+                                        popUpTo(0)
+                                        launchSingleTop = true
+                                    }
                                 }
-                            }
+                            },
+                            onOpenRanking = { navController.navigate(Routes.Ranking.route) },
+                            onOpenHistory = { navController.navigate(Routes.History.route) }
                         )
                     }
 
@@ -299,7 +340,8 @@ fun RegisterScreenPreview() {
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    QuizfirebaseandroidTheme { HomeScreen({}, {}, onOpenRanking = {}) }
+    QuizfirebaseandroidTheme { HomeScreen({}, {}, onOpenRanking = {},
+        onOpenHistory = {}) }
 }
 
 @Preview(showBackground = true)

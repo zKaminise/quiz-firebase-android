@@ -15,53 +15,85 @@ import com.example.quiz_firebase_android.ui.theme.QuizfirebaseandroidTheme
 import com.example.quiz_firebase_android.viewmodel.QuizViewModel
 
 @Composable
-fun QuizScreen(onQuizFinished: (Int) -> Unit, quizViewModel: QuizViewModel = viewModel()) {
-    // Coleta os estados do ViewModel.
+fun QuizScreen(
+    onQuizFinished: (Int) -> Unit,
+    quizViewModel: QuizViewModel = viewModel() // na navegação real, passe a MESMA instância via parâmetro
+) {
     val currentQuiz by quizViewModel.currentQuiz.collectAsState()
     val currentQuestionIndex by quizViewModel.currentQuestionIndex.collectAsState()
     val score by quizViewModel.score.collectAsState()
 
-    val quizFinished = currentQuiz != null && currentQuestionIndex >= currentQuiz!!.questions.size
+    // terminou quando já passou da última pergunta
+    val totalQuestions = currentQuiz?.questions?.size ?: 0
+    val quizFinished = currentQuiz != null && currentQuestionIndex >= totalQuestions
 
-    if (currentQuiz == null) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator()
-        }
-    } else if (quizFinished) {
-        LaunchedEffect(Unit) {
+    // Quando terminar, finalize tempo e navegue (executa uma única vez na transição para true)
+    LaunchedEffect(quizFinished) {
+        if (quizFinished) {
+            quizViewModel.finishQuiz()
             onQuizFinished(score)
         }
-    } else {
-        val currentQuestion = currentQuiz!!.questions[currentQuestionIndex]
+    }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text("Pontuação: $score", fontSize = 18.sp, modifier = Modifier.padding(bottom = 16.dp))
+    when {
+        currentQuiz == null -> {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
 
-            // Aqui está a linha corrigida
-            Text(currentQuestion.questionText ?: "", fontSize = 24.sp)
+        quizFinished -> {
+            // Enquanto a navegação não ocorre, pode mostrar um pequeno estado
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
 
-            Spacer(modifier = Modifier.height(32.dp))
+        else -> {
+            val question = currentQuiz!!.questions[currentQuestionIndex]
+            val options = question.options // já é List<String>
 
-            currentQuestion.options.forEach { option ->
-                Button(
-                    onClick = {
-                        quizViewModel.checkAnswer(option)
-                        quizViewModel.nextQuestion()
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(option)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Cabeçalho do progresso e pontuação
+                Text(
+                    text = "Pergunta ${currentQuestionIndex + 1} de $totalQuestions",
+                    fontSize = 16.sp,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                Text(
+                    text = "Pontuação: $score",
+                    fontSize = 16.sp,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+
+                // Enunciado
+                Text(
+                    text = question.questionText ?: "",
+                    fontSize = 22.sp
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                // Opções
+                options.forEach { option ->
+                    Button(
+                        onClick = {
+                            quizViewModel.checkAnswer(option)
+                            quizViewModel.nextQuestion()
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp)
+                    ) {
+                        Text(option)
+                    }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }

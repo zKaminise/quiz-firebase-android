@@ -44,6 +44,9 @@ class QuizViewModel : ViewModel() {
     private val _isQuizFinished = MutableStateFlow(false)
     val isQuizFinished: StateFlow<Boolean> = _isQuizFinished.asStateFlow()
 
+    private var startTimeMs: Long = 0L
+    private var endTimeMs: Long = 0L
+
     // ============== LÓGICA DE NEGÓCIO ==============
 
     init {
@@ -87,6 +90,7 @@ class QuizViewModel : ViewModel() {
     fun selectQuiz(quiz: Quiz) {
         _currentQuiz.value = quiz
         resetQuiz()
+        startTimeMs = System.currentTimeMillis()     // start aqui
     }
 
     /**
@@ -121,4 +125,13 @@ class QuizViewModel : ViewModel() {
         _score.value = 0
         _isQuizFinished.value = false
     }
+
+    fun finishQuiz() {
+        endTimeMs = System.currentTimeMillis()
+    }
+
+    fun durationMs(): Long = (if (endTimeMs == 0L) System.currentTimeMillis() else endTimeMs) - startTimeMs
+    fun totalQuestions(): Int = _currentQuiz.value?.questions?.size ?: 0
+    fun accuracyPercent(): Int =
+        if (totalQuestions() == 0) 0 else ((score.value.toDouble() / totalQuestions()) * 100).toInt()
 }
