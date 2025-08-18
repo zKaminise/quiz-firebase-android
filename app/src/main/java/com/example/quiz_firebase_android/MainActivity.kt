@@ -35,9 +35,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.quiz_firebase_android.screens.ranking.RankingScreen
 import com.example.quiz_firebase_android.ui.theme.QuizfirebaseandroidTheme
 import com.example.quiz_firebase_android.viewmodel.AuthViewModel
 import com.example.quiz_firebase_android.viewmodel.QuizViewModel
+import com.example.quiz_firebase_android.viewmodel.RankingViewModel
+import com.example.quiz_firebase_android.screens.home.HomeScreen
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,22 +101,22 @@ fun RegisterScreen(
 
 // Telas do Aplicativo
 
-@Composable
-fun HomeScreen(onSignOutClick: () -> Unit, onStartQuizClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text("Bem-vindo! Você está logado.", fontSize = 18.sp)
-        Spacer(Modifier.height(24.dp))
-        Button(onClick = onStartQuizClick) { Text("Iniciar Quiz") }
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = onSignOutClick) { Text("Sair") }
-    }
-}
+//@Composable
+//fun HomeScreen(onSignOutClick: () -> Unit, onStartQuizClick: () -> Unit) {
+//    Column(
+//        modifier = Modifier
+//            .fillMaxSize()
+//            .padding(16.dp),
+//        horizontalAlignment = Alignment.CenterHorizontally,
+//        verticalArrangement = Arrangement.Center
+//    ) {
+//        Text("Bem-vindo! Você está logado.", fontSize = 18.sp)
+//        Spacer(Modifier.height(24.dp))
+//        Button(onClick = onStartQuizClick) { Text("Iniciar Quiz") }
+//        Spacer(Modifier.height(16.dp))
+//        Button(onClick = onSignOutClick) { Text("Sair") }
+//    }
+//}
 
 @Composable
 fun QuizScreen(onQuizFinished: (Int) -> Unit, quizViewModel: QuizViewModel = viewModel()) {
@@ -177,6 +181,8 @@ fun ResultScreen(score: Int, onNavigateToHome: () -> Unit) {
     }
 }
 
+
+
 // =================== ORQUESTRADOR PRINCIPAL ===================
 
 // Definimos as rotas do nosso app.
@@ -186,6 +192,8 @@ sealed class Routes(val route: String) {
     object Home : Routes("home")
     object Quiz : Routes("quiz")
     object Results : Routes("results")
+
+    object Ranking : Routes("ranking")
 }
 
 class MainActivity : ComponentActivity() {
@@ -201,6 +209,8 @@ class MainActivity : ComponentActivity() {
 
             val startDestination = if (user == null) Routes.Login.route else Routes.Home.route
 
+            val rankingViewModel: RankingViewModel = viewModel()
+
             QuizfirebaseandroidTheme {
                 NavHost(
                     navController = navController,
@@ -208,55 +218,46 @@ class MainActivity : ComponentActivity() {
                 ) {
                     composable(Routes.Login.route) {
                         LoginScreen(
-                            onLoginClick = { email, password ->
-                                authViewModel.signInWithEmailAndPassword(email, password)
-                            },
-                            onNavigateToRegister = {
-                                navController.navigate(Routes.Register.route)
-                            }
+                            onLoginClick = { email, password -> authViewModel.signInWithEmailAndPassword(email, password) },
+                            onNavigateToRegister = { navController.navigate(Routes.Register.route) }
                         )
                     }
 
                     composable(Routes.Register.route) {
                         RegisterScreen(
-                            onRegisterClick = { email, password ->
-                                authViewModel.registerWithEmailAndPassword(email, password)
-                            },
-                            onNavigateToLogin = {
-                                navController.popBackStack()
-                            }
+                            onRegisterClick = { email, password -> authViewModel.registerWithEmailAndPassword(email, password) },
+                            onNavigateToLogin = { navController.popBackStack() }
                         )
                     }
 
                     composable(Routes.Home.route) {
                         HomeScreen(
-                            onSignOutClick = {
-                                authViewModel.signOut()
-                            },
+                            onSignOutClick = { authViewModel.signOut() },
                             onStartQuizClick = {
-                                // Seleciona um quiz para começar (usando o primeiro da lista, por exemplo)
                                 val firstQuiz = quizViewModel.availableQuizzes.value.firstOrNull()
                                 if (firstQuiz != null) {
                                     quizViewModel.selectQuiz(firstQuiz)
                                     navController.navigate(Routes.Quiz.route)
                                 } else {
-                                    // Ex: mostrar um toast/snackbar “Nenhum quiz disponível” ou “Carregando quizzes...”
+                                    // TODO: snackbar "Nenhum quiz disponível"
                                 }
-                            }
+                            },
+                            onOpenRanking = { navController.navigate(Routes.Ranking.route) } // agora compila
                         )
                     }
 
                     composable(Routes.Quiz.route) {
                         QuizScreen(
                             onQuizFinished = { score ->
+                                // se estiver salvando o score no RankingViewModel, chame aqui
+                                rankingViewModel.submitScoreGlobal(score)
                                 navController.navigate("${Routes.Results.route}/$score") {
                                     popUpTo(Routes.Home.route)
                                 }
                             },
-                            quizViewModel = quizViewModel // <<<<<< usa a MESMA instância criada acima
+                            quizViewModel = quizViewModel // mesma instância!
                         )
                     }
-
 
                     composable("${Routes.Results.route}/{score}") { backStackEntry ->
                         val score = backStackEntry.arguments?.getString("score")?.toIntOrNull() ?: 0
@@ -269,11 +270,17 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
+
+                    // NOVA ROTA
+                    composable(Routes.Ranking.route) {
+                        RankingScreen(onBack = { navController.popBackStack() })
+                    }
+                }
+
                 }
             }
         }
     }
-}
 
 // =================== PREVIEWS ===================
 
@@ -292,7 +299,7 @@ fun RegisterScreenPreview() {
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    QuizfirebaseandroidTheme { HomeScreen({}, {}) }
+    QuizfirebaseandroidTheme { HomeScreen({}, {}, onOpenRanking = {}) }
 }
 
 @Preview(showBackground = true)

@@ -17,7 +17,11 @@ import androidx.compose.ui.unit.dp
 import com.example.quiz_firebase_android.ui.theme.QuizfirebaseandroidTheme
 
 @Composable
-fun HomeScreen(onSignOutClick: () -> Unit, onStartQuizClick: () -> Unit) {
+fun HomeScreen(
+    onSignOutClick: () -> Unit,
+    onStartQuizClick: () -> Unit,
+    onOpenRanking: () -> Unit // <<< novo
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -29,15 +33,20 @@ fun HomeScreen(onSignOutClick: () -> Unit, onStartQuizClick: () -> Unit) {
         Spacer(Modifier.height(24.dp))
         Button(onClick = onStartQuizClick) { Text("Iniciar Quiz") }
         Spacer(Modifier.height(16.dp))
+        Button(onClick = onOpenRanking) { Text("Ver Ranking (Top 10)") } // <<< novo
+        Spacer(Modifier.height(12.dp))
         Button(onClick = onSignOutClick) { Text("Sair") }
     }
 }
 
-// Preview da HomeScreen
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
     QuizfirebaseandroidTheme {
-        HomeScreen(onStartQuizClick= {},onSignOutClick = {})
+        HomeScreen(
+            onStartQuizClick = {},
+            onSignOutClick = {},
+            onOpenRanking = {} // <<< novo
+        )
     }
 }
