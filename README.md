@@ -34,7 +34,7 @@ Você pode baixar e instalar o app diretamente:
 
 ### 2. Clonar e rodar no Android Studio
 ```bash
-git clone https://github.com/seu-usuario/quiz-app.git
+git clone https://github.com/zKaminise/quiz-firebase-android.git
 ```
 Abra o projeto no Android Studio
 
